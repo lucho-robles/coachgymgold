@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ACTIVE NAVIGATION STATE
     // ===========================
     const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('nav a[href^="#"]');
+    const navLinkElements = document.querySelectorAll('nav a[href^="#"]');
 
     window.addEventListener('scroll', function () {
         let current = '';
@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        navLinks.forEach(link => {
+        navLinkElements.forEach(link => {
             link.classList.remove('active');
             if (link.getAttribute('href') === '#' + current) {
                 link.classList.add('active');
@@ -145,39 +145,52 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ===========================
-    // MOBILE MENU (FUTURE ENHANCEMENT)
+    // MOBILE MENU HAMBURGER
     // ===========================
-    const createMobileMenu = () => {
-        if (window.innerWidth <= 768) {
-            const nav = document.querySelector('nav');
-            if (nav && !document.querySelector('.mobile-menu-toggle')) {
-                const toggle = document.createElement('button');
-                toggle.className = 'mobile-menu-toggle';
-                toggle.innerHTML = '☰';
-                toggle.style.cssText = `
-                    background: none;
-                    border: none;
-                    color: var(--gold);
-                    font-size: 1.5rem;
-                    cursor: pointer;
-                    display: none;
-                `;
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    const navLinks = document.querySelectorAll('nav a');
 
-                if (window.innerWidth <= 768) {
-                    toggle.style.display = 'block';
-                }
+    // Toggle menu on hamburger click
+    if (menuToggle) {
+        menuToggle.addEventListener('click', function () {
+            menuToggle.classList.toggle('active');
+            navMenu.classList.toggle('active');
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+    }
 
-                document.querySelector('.container-header').prepend(toggle);
-
-                toggle.addEventListener('click', () => {
-                    nav.classList.toggle('active');
-                });
+    // Close menu when clicking on a link
+    navLinks.forEach(link => {
+        link.addEventListener('click', function () {
+            if (menuToggle && navMenu) {
+                menuToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+                document.body.style.overflow = '';
             }
-        }
-    };
+        });
+    });
 
-    window.addEventListener('resize', createMobileMenu);
-    createMobileMenu();
+    // Close menu when clicking outside
+    document.addEventListener('click', function (event) {
+        const isClickInsideMenu = navMenu && navMenu.contains(event.target);
+        const isClickOnToggle = menuToggle && menuToggle.contains(event.target);
+
+        if (!isClickInsideMenu && !isClickOnToggle && navMenu && navMenu.classList.contains('active')) {
+            menuToggle.classList.remove('active');
+            navMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+
+    // Close menu on window resize if screen becomes larger
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 768 && navMenu && navMenu.classList.contains('active')) {
+            menuToggle.classList.remove('active');
+            navMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
 });
 
 // ===========================
